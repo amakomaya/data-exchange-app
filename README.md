@@ -1,51 +1,38 @@
-![React 18](https://img.shields.io/badge/react-18-blue)
+<img src="docs/images/icon.png" alt="HMIS Report" width="72" align="right" />
 
-# Data exchange app
+# HMIS Report
 
-[Live demo of the master branch](https://dhis2-data-exchange.netlify.app/#/)
+DHIS2 app that sends a facility's monthly aggregate report from this (local) DHIS2 to HMIS (https://hmis.gov.np/hmis). Developed by Amakomaya.
 
-This project was bootstrapped with [DHIS2 Application Platform](https://github.com/dhis2/app-platform).
+**User guide with screenshots: [docs/about.md](docs/about.md)**
 
-## Available Scripts
+## Workflow
 
-In the project directory, you can run:
+1. **Sign in to HMIS** with the facility's HMIS username and password (kept for the browser tab only).
+2. **Facility** (remembered) and **Month** (defaults to the last completed Nepali month) are preselected.
+3. Data sets are grouped into **Not sent** and **Sent** (with the date sent), with a progress bar for the month. The first unsent one opens automatically, showing the HMIS form filled with local values (filled cells in green).
+4. **Confirm and Send** posts the values to HMIS and marks the data set complete; **Next** jumps to the next unsent data set.
 
-### `yarn start`
+## Configuration on the local DHIS2
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+| What                                                      | Where                                                                                   |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Data sets offered                                         | dataStore `hmisreport/enabled_dataset` → `{ "enabled_dataset": ["<HMIS dataSet id>"] }` |
+| HMIS data set an indicator / program indicator belongs to | attribute `q1EFKOJOh6C`                                                                 |
+| HMIS data element it fills                                | attribute `b8KbU93phhz`                                                                 |
+| HMIS category option combo                                | the indicator's _aggregate export category option combo_                                |
+| Facility                                                  | organisation unit **code** = HMIS org unit code                                         |
+| OPD (`JduJyrFWhhJ`) age/sex counts                        | SQL view `MqE87cFhgmG` (see `src/hmis/constants.js`)                                    |
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+HMIS must allow CORS from the local DHIS2 origin.
 
-### `yarn test`
+## Development
 
-Launches the test runner and runs all available tests found in `/src`.<br />
+```sh
+yarn install
+yarn start   # dev server
+yarn test    # unit tests (mapping + Nepali periods)
+yarn build   # build/bundle/hmis-report-<version>.zip, install via App Management
+```
 
-See the section about [running tests](https://platform.dhis2.nu/#/scripts/test) for more information.
-
-### `yarn build`
-
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.<br />
-A deployable `.zip` file can be found in `build/bundle`!
-
-See the section about [building](https://platform.dhis2.nu/#/scripts/build) for more information.
-
-### `yarn deploy`
-
-Deploys the built app in the `build` folder to a running DHIS2 instance.<br />
-This command will prompt you to enter a server URL as well as the username and password of a DHIS2 user with the App Management authority.<br/>
-You must run `yarn build` before running `yarn deploy`.<br />
-
-See the section about [deploying](https://platform.dhis2.nu/#/scripts/deploy) for more information.
-
-## Learn More
-
-You can learn more about the platform in the [DHIS2 Application Platform Documentation](https://platform.dhis2.nu/).
-
-You can learn more about the runtime in the [DHIS2 Application Runtime Documentation](https://runtime.dhis2.nu/).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Code: `src/hmis/` (API, mapping, Nepali months) and `src/components/` (login + report screens).

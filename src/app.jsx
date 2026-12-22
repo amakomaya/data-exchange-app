@@ -1,57 +1,83 @@
-import { CssVariables } from '@dhis2/ui'
-import PropTypes from 'prop-types'
-import React from 'react'
-import { HashRouter, Route, Routes } from 'react-router-dom'
-import { QueryParamProvider } from 'use-query-params'
-import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6'
+import { useDataQuery } from '@dhis2/app-runtime'
+import i18n from '@dhis2/d2-i18n'
 import {
-    AppProvider,
-    UserProvider,
-    FeatureToggleProvider,
-} from './context/index.js'
-import { DataPage, EditPage, EditItem, AddItem } from './pages/index.js'
+    Button,
+    CenteredContent,
+    CircularLoader,
+    CssVariables,
+    NoticeBox,
+} from '@dhis2/ui'
+import React, { useState } from 'react'
+import styles from './components/app.module.css'
+import { Login } from './components/login.jsx'
+import { Logo } from './components/logo.jsx'
+import { Report } from './components/report.jsx'
 
-const App = ({ router: Router = HashRouter }) => (
-    <>
-        <CssVariables spacers colors theme />
-        <Router>
-            <QueryParamProvider
-                adapter={ReactRouter6Adapter}
-                ReactRouterRoute={Route}
-            >
-                <FeatureToggleProvider>
-                    <AppProvider>
-                        <UserProvider>
-                            <Routes>
-                                <Route path="/" element={<DataPage />}></Route>
-                                <Route
-                                    path="/edit"
-                                    element={<EditPage />}
-                                ></Route>
-                                <Route
-                                    path="/edit/:exchangeID"
-                                    element={<EditItem />}
-                                ></Route>
-                                <Route
-                                    path="/add"
-                                    element={<AddItem />}
-                                ></Route>
-                            </Routes>
-                        </UserProvider>
-                    </AppProvider>
-                </FeatureToggleProvider>
-            </QueryParamProvider>
-        </Router>
-    </>
-)
+const SESSION_KEY = 'hmis-report:session'
 
-App.propTypes = {
-    router: PropTypes.elementType,
+const meQuery = {
+    me: { resource: 'me', params: { fields: 'organisationUnits[id]' } },
 }
 
-// wrapper so we can use a different router in tests
-const AppWrapper = () => {
-    return <App />
+const readSession = () => {
+    try {
+        return JSON.parse(sessionStorage.getItem(SESSION_KEY))
+    } catch {
+        return null
+    }
 }
 
-export { AppWrapper }
+const App = () => {
+    const { data, loading, error } = useDataQuery(meQuery)
+    // kept for this browser tab only; cleared when the tab is closed
+    const [session, setSession] = useState(readSession)
+
+    const login = (s) => {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(s))
+        setSession(s)
+    }
+    const logout = () => {
+        sessionStorage.removeItem(SESSION_KEY)
+        setSession(null)
+    }
+
+    return (
+        <div className={styles.page}>
+            <CssVariables colors spacers elevations />
+            <div className={styles.topbar}>
+                <div className={styles.brand}>
+                    <Logo size={28} />
+                    <h1>{i18n.t('HMIS Report')}</h1>
+                </div>
+                {session && (
+                    <div className={styles.user}>
+                        <span>
+                            {i18n.t('HMIS: {{name}}', {
+                                name: session.displayName,
+                                nsSeparator: '-:-',
+                            })}
+                        </span>
+                        <Button small secondary onClick={logout}>
+                            {i18n.t('Sign out')}
+                        </Button>
+                    </div>
+                )}
+            </div>
+            {loading ? (
+                <CenteredContent>
+                    <CircularLoader />
+                </CenteredContent>
+            ) : error ? (
+                <NoticeBox error title={i18n.t('Could not load user')}>
+                    {error.message}
+                </NoticeBox>
+            ) : session ? (
+                <Report session={session} roots={data.me.organisationUnits} />
+            ) : (
+                <Login onLogin={login} />
+            )}
+        </div>
+    )
+}
+
+export const AppWrapper = App
