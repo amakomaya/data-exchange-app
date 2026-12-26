@@ -6,7 +6,7 @@
 
 The facility records services in the local DHIS2 (tracker programs, aggregate data). The app calculates the HMIS monthly values from that data, shows them inside the official HMIS form so you can check them, and posts them to HMIS when you confirm.
 
-Developed by **Amakomaya**.
+Developed by **Aamako Maya Apps Pvt. Ltd.**
 
 ---
 

@@ -67,20 +67,83 @@ export const toDataValues = (values) =>
         return { dataElement, categoryOptionCombo, value }
     })
 
+const sameValue = (a, b) => Number(a) === Number(b) || String(a) === String(b)
+
+/** Strips layout that pushes the form out of its box, and border attributes. */
+const tidyLayout = (doc) => {
+    doc.querySelectorAll('script, style, link, meta').forEach((el) =>
+        el.remove()
+    )
+    doc.querySelectorAll('*').forEach((el) => {
+        ;['width', 'height', 'border', 'cellspacing', 'cellpadding'].forEach(
+            (a) => el.removeAttribute(a)
+        )
+        const style = el.style
+        if (style) {
+            ;[
+                'width',
+                'min-width',
+                'max-width',
+                'height',
+                'min-height',
+                'position',
+                'left',
+                'right',
+                'top',
+                'float',
+                'border',
+                'border-width',
+                'border-style',
+                'border-color',
+                'white-space',
+            ].forEach((prop) => style.removeProperty(prop))
+        }
+    })
+    // tables that only hold other tables are layout: no lines of their own
+    doc.querySelectorAll('table').forEach((table) => {
+        if (table.querySelector('table')) {
+            table.setAttribute('data-layout', '')
+        }
+    })
+}
+
 /**
- * Fill the HMIS custom form HTML (input ids are `de-coc-val`) and make it read-only.
+ * Fill the HMIS custom form HTML (input ids are `de-coc-val`) with the local
+ * (eHMIS) values and make it read-only. When HMIS already has values for the
+ * data set, cells whose HMIS value differs show both: eHMIS in the input and
+ * HMIS below it. Returns { html, diff } where diff is the number of such cells.
  */
-export const fillForm = (html, values) => {
+export const fillForm = (html, values, hmisValues = {}) => {
     const doc = new DOMParser().parseFromString(html, 'text/html')
-    doc.querySelectorAll('script').forEach((el) => el.remove())
+    tidyLayout(doc)
+    const compare = Object.keys(hmisValues).length > 0
+    let diff = 0
     doc.querySelectorAll('input, select, textarea').forEach((el) => {
         el.setAttribute('disabled', '')
         el.removeAttribute('value')
         const match = el.id?.match(/^(\w+)-(\w+)-val$/)
-        const value = match ? values[key(match[1], match[2])] : undefined
-        if (value !== undefined) {
-            el.setAttribute('value', value)
+        if (!match) {
+            return
         }
+        const k = key(match[1], match[2])
+        const local = values[k]
+        const remote = hmisValues[k]
+        if (local !== undefined) {
+            el.setAttribute('value', local)
+        }
+        const differs =
+            local === undefined || remote === undefined
+                ? local !== remote
+                : !sameValue(local, remote)
+        if (!compare || !differs) {
+            return
+        }
+        diff++
+        el.setAttribute('data-diff', '')
+        const hmis = doc.createElement('span')
+        hmis.setAttribute('data-hmis', '')
+        hmis.textContent = remote ?? '–'
+        el.after(hmis)
     })
-    return doc.body.innerHTML
+    return { html: doc.body.innerHTML, diff }
 }

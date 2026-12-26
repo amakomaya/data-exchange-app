@@ -74,12 +74,37 @@ describe('toDataValues', () => {
 
 describe('fillForm', () => {
     it('fills inputs by id, disables them and drops scripts', () => {
-        const html = fillForm(
+        const { html, diff } = fillForm(
             '<input id="deA-coc1-val"><input id="deB-coc1-val"><script>x()</script>',
             { 'deA-coc1': 7 }
         )
         expect(html).toBe(
             '<input id="deA-coc1-val" disabled="" value="7"><input id="deB-coc1-val" disabled="">'
+        )
+        expect(diff).toBe(0)
+    })
+
+    it('shows the HMIS value next to cells that differ', () => {
+        const { html, diff } = fillForm(
+            '<input id="deA-coc1-val"><input id="deB-coc1-val"><input id="deC-coc1-val">',
+            { 'deA-coc1': 7, 'deB-coc1': 3 },
+            { 'deA-coc1': '7', 'deB-coc1': '5', 'deC-coc1': '2' }
+        )
+        expect(diff).toBe(2)
+        expect(html).toBe(
+            '<input id="deA-coc1-val" disabled="" value="7">' +
+                '<input id="deB-coc1-val" disabled="" value="3" data-diff=""><span data-hmis="">5</span>' +
+                '<input id="deC-coc1-val" disabled="" data-diff=""><span data-hmis="">2</span>'
+        )
+    })
+
+    it('drops fixed widths and marks layout tables', () => {
+        const { html } = fillForm(
+            '<style>body{}</style><table width="1400" border="1"><tr><td style="width:900px;color:red"><table><tr><td>x</td></tr></table></td></tr></table>',
+            {}
+        )
+        expect(html).toBe(
+            '<table data-layout=""><tbody><tr><td style="color: red;"><table><tbody><tr><td>x</td></tr></tbody></table></td></tr></tbody></table>'
         )
     })
 })

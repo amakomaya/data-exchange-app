@@ -196,3 +196,16 @@ export const fetchFacilities = async (engine, roots) => {
         a.displayName.localeCompare(b.displayName)
     )
 }
+
+/** Values HMIS already holds for the data set: { 'de-coc': value } */
+export const fetchHmisValues = async (auth, { dataSet, period, orgUnit }) => {
+    const json = await hmis(
+        auth,
+        `dataValueSets.json?dataSet=${dataSet}&period=${period}&orgUnit=${orgUnit}`
+    )
+    const values = {}
+    for (const dv of json?.dataValues ?? []) {
+        values[`${dv.dataElement}-${dv.categoryOptionCombo}`] = dv.value
+    }
+    return values
+}

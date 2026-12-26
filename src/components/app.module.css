@@ -1,6 +1,8 @@
 /* ---------- layout ---------- */
 
 .page {
+    display: flex;
+    flex-direction: column;
     min-height: 100vh;
     background: #f4f6f8;
     color: #1c1e21;
@@ -27,7 +29,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #1f2a5c;
+    color: #0b4f8a;
 }
 
 .user {
@@ -49,30 +51,95 @@
 
 /* ---------- login ---------- */
 
+.loginPage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #fff;
+}
+
 .login {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    width: 360px;
-    margin: 72px auto;
-    padding: 28px;
-    background: #fff;
-    border: 1px solid #e2e6ea;
-    border-radius: 12px;
-}
-
-.loginHead {
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    text-align: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
 }
 
-.loginHead h2 {
-    margin: 4px 0 0;
-    font-size: 18px;
-    color: #1f2a5c;
+.login h2 {
+    margin: 8px 0 12px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #0b4f8a;
+}
+
+.loginInput {
+    width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #d5dbe2;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c1e21;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.loginInput:focus {
+    border-color: #0b4f8a;
+    box-shadow: 0 0 0 3px rgba(11, 79, 138, 0.12);
+}
+
+.loginError {
+    align-self: stretch;
+    margin: 0;
+    color: #b71c1c;
+    font-size: 13px;
+}
+
+.login .loginButton {
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* eHMIS footer: same in every app (design-system/ehmis-tokens.css .ehmis-credit) */
+.credit {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1280px;
+    margin: auto auto 0;
+    padding: 14px 20px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    border-top: 1px solid #e3e8eb;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #8a979e;
+}
+
+.credit a {
+    color: #5f6f78;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.credit a:hover {
+    color: #b02a5d;
+}
+
+@media print {
+    .credit {
+        display: none;
+    }
 }
 
 .muted {
@@ -206,8 +273,8 @@
 }
 
 .itemActive {
-    background: #e8edfb;
-    color: #1f2a5c;
+    background: #e8f1f9;
+    color: #0b4f8a;
     font-weight: 600;
 }
 
@@ -300,10 +367,6 @@
     min-height: 240px;
     max-height: calc(100vh - 340px);
     overflow: auto;
-    padding: 16px;
-    border: 1px solid #e2e6ea;
-    border-radius: 8px;
-    background: #fcfdfe;
 }
 
 .loading {
@@ -331,21 +394,46 @@
     font-size: 12px;
 }
 
+.form div,
+.form p {
+    max-width: 100%;
+}
+
 .form table {
+    width: 100%;
     border-collapse: collapse;
-    margin-bottom: 12px;
+    margin: 0 0 12px;
 }
 
 .form th,
 .form td {
-    padding: 4px 8px;
+    padding: 4px 6px;
     border: 1px solid #e2e6ea;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+/* tables holding other tables are layout only: no outer lines */
+.form table[data-layout],
+.form table[data-layout] > * > tr > th,
+.form table[data-layout] > * > tr > td,
+.form table[data-layout] > tr > td {
+    border: none;
+    padding: 0 6px 0 0;
+    vertical-align: top;
+}
+
+.form table table {
+    margin: 0;
 }
 
 .form input,
 .form select,
 .form textarea {
-    width: 64px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 40px;
+    max-width: 72px;
     padding: 3px 6px;
     border: 1px solid #dde2e8;
     border-radius: 4px;
@@ -360,4 +448,59 @@
     background: #eef8ef;
     color: #1b5e20;
     font-weight: 600;
+}
+
+/* eHMIS value differs from HMIS: eHMIS in the box, HMIS below */
+.form input[data-diff] {
+    border-color: #2e7d32;
+    background: #eef8ef;
+    color: #1b5e20;
+    font-weight: 600;
+}
+
+.form [data-hmis] {
+    display: block;
+    max-width: 72px;
+    margin-top: 2px;
+    margin-left: auto;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #fff3e0;
+    color: #e65100;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* ---------- diff legend ---------- */
+
+.legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: -6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.legendLocal,
+.legendHmis {
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.legendLocal {
+    background: #eef8ef;
+    color: #1b5e20;
+    border: 1px solid #a5d6a7;
+}
+
+.legendHmis {
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffcc80;
+}
+
+.legendCount {
+    color: #6e7a8a;
+    font-weight: 400;
 }

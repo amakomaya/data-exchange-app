@@ -14,6 +14,7 @@ import {
     fetchFacilities,
     fetchHmisForm,
     fetchHmisStatus,
+    fetchHmisValues,
     fetchLocalValues,
     sendToHmis,
 } from '../hmis/api.js'
@@ -169,6 +170,7 @@ export const Report = ({ session, roots }) => {
     const [sending, setSending] = useState(false)
     const [sendResult, setSendResult] = useState(null)
     const [sendError, setSendError] = useState(null)
+    const [reload, setReload] = useState(0)
 
     const [facilities] = useAsync(() => fetchFacilities(engine, roots), [])
     const facility = facilities.data?.find((f) => f.id === facilityId)
@@ -202,10 +204,12 @@ export const Report = ({ session, roots }) => {
         }
     }, [completed, dataSetId, notSent, dataSets])
 
+    const hmisOrgUnit = status.data?.orgUnit
     const [preview] = useAsync(
         () =>
             facility &&
             dataSetId &&
+            hmisOrgUnit &&
             Promise.all([
                 fetchLocalValues(engine, {
                     dataSet: dataSetId,
@@ -213,11 +217,16 @@ export const Report = ({ session, roots }) => {
                     period,
                 }),
                 fetchHmisForm(auth, dataSetId),
-            ]).then(([values, html]) => ({
+                fetchHmisValues(auth, {
+                    dataSet: dataSetId,
+                    period: periodId,
+                    orgUnit: hmisOrgUnit,
+                }),
+            ]).then(([values, html, hmisValues]) => ({
                 values,
-                html: html && fillForm(html, values),
+                ...(html ? fillForm(html, values, hmisValues) : { diff: 0 }),
             })),
-        [facility?.id, periodId, dataSetId]
+        [facility?.id, periodId, dataSetId, hmisOrgUnit, reload]
     )
 
     useEffect(() => {
@@ -227,6 +236,7 @@ export const Report = ({ session, roots }) => {
 
     const values = preview.data?.values ?? {}
     const valueCount = Object.keys(values).length
+    const diff = preview.data?.diff ?? 0
     const sentDate = completed?.[dataSetId]
     const dataSet = dataSets.find((ds) => ds.id === dataSetId)
     const nextUnsent = notSent.find((ds) => ds.id !== dataSetId)
@@ -245,6 +255,7 @@ export const Report = ({ session, roots }) => {
             })
             setSendResult(result)
             if (result.status !== 'ERROR') {
+                setReload((n) => n + 1)
                 setStatus({
                     data: {
                         ...status.data,
@@ -426,6 +437,22 @@ export const Report = ({ session, roots }) => {
                                       )} मा पठाईसकेको छ । फेरि पठाउन "Send again" मा क्लिक गर्नुहोस् ।`
                                     : 'यो महिनाको डाटा हाल सम्म पठाइएको छैन । डाटा जाँच गरी "Confirm and Send" मा क्लिक गर्नुहोस् ।'}
                             </p>
+
+                            {diff > 0 && (
+                                <div className={styles.legend}>
+                                    <span className={styles.legendLocal}>
+                                        eHMIS
+                                    </span>
+                                    <span className={styles.legendHmis}>
+                                        HMIS
+                                    </span>
+                                    <span className={styles.legendCount}>
+                                        {i18n.t('{{count}} differ', {
+                                            count: diff,
+                                        })}
+                                    </span>
+                                </div>
+                            )}
 
                             {sendResult && (
                                 <ImportResult

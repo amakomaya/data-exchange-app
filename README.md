@@ -2,7 +2,7 @@
 
 # HMIS Report
 
-DHIS2 app that sends a facility's monthly aggregate report from this (local) DHIS2 to HMIS (https://hmis.gov.np/hmis). Developed by Amakomaya.
+DHIS2 app that sends a facility's monthly aggregate report from this (local) DHIS2 to HMIS (https://hmis.gov.np/hmis). Developed by Aamako Maya Apps Pvt. Ltd.
 
 **User guide with screenshots: [docs/about.md](docs/about.md)**
 

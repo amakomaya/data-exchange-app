@@ -17,6 +17,8 @@ const SESSION_KEY = 'hmis-report:session'
 
 const meQuery = {
     me: { resource: 'me', params: { fields: 'organisationUnits[id]' } },
+    // e.g. "Gokarneshwor Municipality eHMIS" (System Settings → Appearance)
+    title: { resource: 'systemSettings/applicationTitle' },
 }
 
 const readSession = () => {
@@ -44,12 +46,12 @@ const App = () => {
     return (
         <div className={styles.page}>
             <CssVariables colors spacers elevations />
-            <div className={styles.topbar}>
-                <div className={styles.brand}>
-                    <Logo size={28} />
-                    <h1>{i18n.t('HMIS Report')}</h1>
-                </div>
-                {session && (
+            {session && (
+                <div className={styles.topbar}>
+                    <div className={styles.brand}>
+                        <Logo size={28} />
+                        <h1>{i18n.t('HMIS Monthly Report')}</h1>
+                    </div>
                     <div className={styles.user}>
                         <span>
                             {i18n.t('HMIS: {{name}}', {
@@ -61,8 +63,8 @@ const App = () => {
                             {i18n.t('Sign out')}
                         </Button>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
             {loading ? (
                 <CenteredContent>
                     <CircularLoader />
@@ -76,6 +78,19 @@ const App = () => {
             ) : (
                 <Login onLogin={login} />
             )}
+            <footer className={styles.credit}>
+                <span>{data?.title?.applicationTitle}</span>
+                <span>
+                    {i18n.t('Developed and technically supported by')}{' '}
+                    <a
+                        href="https://amakomaya.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Aamako Maya Apps Pvt. Ltd.
+                    </a>
+                </span>
+            </footer>
         </div>
     )
 }
